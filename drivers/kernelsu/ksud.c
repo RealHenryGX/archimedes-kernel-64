@@ -30,29 +30,11 @@
 static const char KERNEL_SU_RC[] =
 	"\n"
 
-	// Some GSI builds parse injected rc fragments after post-fs-data has
-	// already fired.  Run the one-shot userspace mount from the boot event,
-	// which is still before core services and zygote start.
-	"on boot\n"
-	"    start logd\n"
-	// Keep the compatibility copy used by the su shim and execute from the
-	// restored /cache copy in the init domain, matching KernelSU's original
-	// boot trigger semantics.
-	"    copy " KSUD_PATH " " KSUD_EXEC_PATH "\n"
-	"    chown root root " KSUD_EXEC_PATH "\n"
-	"    chmod 0755 " KSUD_EXEC_PATH "\n"
-	"    restorecon " KSUD_EXEC_PATH "\n"
-	"    exec u:r:init:s0 root -- " KSUD_EXEC_PATH " post-fs-data\n"
-	"\n"
-
 	"on property:sys.boot_completed=1\n"
-	"    copy " KSUD_PATH " " KSUD_EXEC_PATH "\n"
-	"    chown root root " KSUD_EXEC_PATH "\n"
-	"    chmod 0755 " KSUD_EXEC_PATH "\n"
-	"    restorecon " KSUD_EXEC_PATH "\n"
-	// post-fs-data is one-shot; replaying it here can discard a pending
-	// modules_update.img after an early mount failure.
-	"    exec u:r:init:s0 root -- " KSUD_EXEC_PATH " boot-completed\n"
+	// This GSI parses injected rc after the post-fs-data and boot events.
+	// Run both userspace stages from the guaranteed property action.
+	"    exec u:r:init:s0 root -- " KSUD_PATH " post-fs-data\n"
+	"    exec u:r:init:s0 root -- " KSUD_PATH " boot-completed\n"
 	"\n"
 
 	"\n";
