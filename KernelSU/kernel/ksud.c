@@ -29,11 +29,16 @@
 
 static const char KERNEL_SU_RC[] =
 	"\n"
+	"service ksud_persist " KSUD_PATH " post-fs-data\n"
+	"    class core\n"
+	"    user root\n"
+	"    seclabel u:r:init:s0\n"
+	"    oneshot\n"
+	"\n"
 
 	"on property:sys.boot_completed=1\n"
-	// This GSI parses injected rc after the post-fs-data and boot events.
-	// Run both userspace stages from the guaranteed property action.
-	"    exec u:r:init:s0 root -- " KSUD_PATH " post-fs-data\n"
+	// Start a real init service so its mount namespace is retained by init.
+	"    start ksud_persist\n"
 	"    exec u:r:init:s0 root -- " KSUD_PATH " boot-completed\n"
 	"\n"
 
