@@ -31,6 +31,7 @@ static const char KERNEL_SU_RC[] =
 	"\n"
 	"service ksud_persist " KSUD_PATH " post-fs-data\n"
 	"    class core\n"
+	"    disabled\n"
 	"    user root\n"
 	"    seclabel u:r:init:s0\n"
 	"    oneshot\n"
