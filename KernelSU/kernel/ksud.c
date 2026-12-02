@@ -42,22 +42,6 @@ static const char KERNEL_SU_RC[] =
 	"    exec u:r:init:s0 root -- " KSUD_EXEC_PATH " post-fs-data\n"
 	"\n"
 
-	"on nonencrypted\n"
-	"    copy " KSUD_PATH " " KSUD_EXEC_PATH "\n"
-	"    chown root root " KSUD_EXEC_PATH "\n"
-	"    chmod 0755 " KSUD_EXEC_PATH "\n"
-	"    restorecon " KSUD_EXEC_PATH "\n"
-	"    exec u:r:init:s0 root -- " KSUD_EXEC_PATH " services\n"
-	"\n"
-
-	"on property:vold.decrypt=trigger_restart_framework\n"
-	"    copy " KSUD_PATH " " KSUD_EXEC_PATH "\n"
-	"    chown root root " KSUD_EXEC_PATH "\n"
-	"    chmod 0755 " KSUD_EXEC_PATH "\n"
-	"    restorecon " KSUD_EXEC_PATH "\n"
-	"    exec u:r:init:s0 root -- " KSUD_EXEC_PATH " services\n"
-	"\n"
-
 	"on property:sys.boot_completed=1\n"
 	"    copy " KSUD_PATH " " KSUD_EXEC_PATH "\n"
 	"    chown root root " KSUD_EXEC_PATH "\n"
