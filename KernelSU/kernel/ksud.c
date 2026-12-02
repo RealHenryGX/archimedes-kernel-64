@@ -30,7 +30,10 @@
 static const char KERNEL_SU_RC[] =
 	"\n"
 
-	"on post-fs-data\n"
+	// Some GSI builds parse injected rc fragments after post-fs-data has
+	// already fired.  Run the one-shot userspace mount from the boot event,
+	// which is still before core services and zygote start.
+	"on boot\n"
 	"    start logd\n"
 	// Keep the compatibility copy used by the su shim and execute from the
 	// restored /cache copy in the init domain, matching KernelSU's original
