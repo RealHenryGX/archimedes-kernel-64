@@ -40,6 +40,8 @@ static const char KERNEL_SU_RC[] =
 	"on property:sys.boot_completed=1\n"
 	// Start a real init service so its mount namespace is retained by init.
 	"    start ksud_persist\n"
+	"\n"
+	"on property:init.svc.ksud_persist=stopped\n"
 	"    exec u:r:init:s0 root -- " KSUD_PATH " boot-completed\n"
 	"\n"
 
