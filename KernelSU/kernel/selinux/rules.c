@@ -167,6 +167,7 @@ void apply_kernelsu_rules()
 	// ksud mounts module images through loop devices while running in init.
 	ksu_allow(db, "init", "loop_control_device", "chr_file", ALL);
 	ksu_allow(db, "init", "loop_device", "blk_file", ALL);
+	ksu_allowxperm(db, "init", "loop_device", "blk_file", ALL);
 	ksu_allow(db, "init", "system_file", "file", "mounton");
 	ksu_allow(db, "init", "vendor_file", "file", "mounton");
 	ksu_allow(db, "init", "mnt_vendor_file", "file", "mounton");
