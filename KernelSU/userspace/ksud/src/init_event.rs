@@ -84,6 +84,15 @@ pub fn mount_modules_systemlessly(module_dir: &str) -> Result<()> {
 pub fn on_post_data_fs() -> Result<()> {
     ksucalls::report_post_fs_data();
 
+    // Some SAR/GSI init trees emit post-fs-data more than once.  Never tear
+    // down an active modules image on the replay: ensure_clean_dir() would
+    // remove the mountpoint and a second loop attach could leave the image
+    // unavailable on the next boot.
+    if mount::is_mountpoint(defs::MODULE_DIR) {
+        info!("module image already mounted; skip duplicate post-fs-data");
+        return Ok(());
+    }
+
     utils::umask(0);
     #[cfg(unix)]
     let _ = catch_bootlog("logcat", vec!["logcat"]);

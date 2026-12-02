@@ -89,6 +89,39 @@ pub fn umount_dir(src: impl AsRef<Path>) -> Result<()> {
 }
 
 #[cfg(any(target_os = "linux", target_os = "android"))]
+fn mountpoint_in_mountinfo(target: &Path, mountinfo: &str) -> bool {
+    let wanted = target.to_string_lossy().trim_end_matches('/').to_owned();
+    mountinfo.lines().any(|line| {
+        line.split_whitespace()
+            .nth(4)
+            .map(|mountpoint| mountpoint.trim_end_matches('/') == wanted)
+            .unwrap_or(false)
+    })
+}
+
+/// Check both the helper and init mount namespaces.  On older Android builds
+/// ksud can run in a transient namespace while the init action owns the mount.
+#[cfg(any(target_os = "linux", target_os = "android"))]
+pub fn is_mountpoint(target: impl AsRef<Path>) -> bool {
+    let target = target.as_ref();
+    let mounted_here = std::fs::read_to_string("/proc/self/mountinfo")
+        .map(|contents| mountpoint_in_mountinfo(target, &contents))
+        .unwrap_or(false);
+    if mounted_here {
+        return true;
+    }
+
+    std::fs::read_to_string("/proc/1/mountinfo")
+        .map(|contents| mountpoint_in_mountinfo(target, &contents))
+        .unwrap_or(false)
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
+pub fn is_mountpoint(_target: impl AsRef<Path>) -> bool {
+    false
+}
+
+#[cfg(any(target_os = "linux", target_os = "android"))]
 pub fn mount_overlayfs(
     lower_dirs: &[String],
     lowest: &str,
