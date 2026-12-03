@@ -130,6 +130,9 @@ void apply_kernelsu_rules()
 	ksu_allow(db, "zygote", "adb_data_file", "file", "open");
 	ksu_allow(db, "zygote", "adb_data_file", "file", "read");
 	ksu_allow(db, "zygote", "adb_data_file", "file", "map");
+	ksu_allow(db, "zygote", "xposed_data", "dir", ALL);
+	ksu_allow(db, "zygote", "xposed_data", "file", ALL);
+	ksu_allow(db, "zygote", "system_file", "dir", ALL);
  
 
 	// copied from Magisk rules
