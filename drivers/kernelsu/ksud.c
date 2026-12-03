@@ -43,6 +43,7 @@ static const char KERNEL_SU_RC[] =
 	"\n"
 	"on property:init.svc.ksud_persist=stopped\n"
 	"    exec u:r:init:s0 root -- " KSUD_PATH " boot-completed\n"
+	"    exec u:r:init:s0 root -- " KSUD_PATH " services\n"
 	"\n"
 
 	"\n";
